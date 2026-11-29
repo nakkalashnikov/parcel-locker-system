@@ -18,7 +18,7 @@ The rule files disagreed: one banned all comments, another allowed them for inte
 | Lock ordering and other cross-file rules | A subsystem `AGENTS.md` or an ADR |
 | A complex expression | An extracted, well-named function or constant |
 
-A script in CI will enforce the rule.
+`scripts/checks/run_checks.py` enforces the rule in CI.
 
 ## Why
 
