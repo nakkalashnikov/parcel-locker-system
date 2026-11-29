@@ -12,7 +12,7 @@ This project is engineered to fulfill the joint curriculum requirements for:
 ---
 
 ## 👥 Authors & Roles
-- **Nikita Kalashnikov** ([@nakkalashnikov](https://github.com/nakkalashnikov)) — *Tech Lead, Database Architecture, Code Quality & Integration*
+- **Nikita Kalashnikov** ([@nakkalashnikov](https://github.com/nakkalashnikov)) — *Database Architecture & Integration*
 - **Serhii Bulovinov** ([@SerhiiBulo](https://github.com/SerhiiBulo)) — *C++ Station Controller & Hardware Simulator*
 - **Artem Tiutiun** ([@ArtemTiutiun](https://github.com/ArtemTiutiun)) — *Java Logistics Hub & Dispatching Service*
 - **Nazar Kuryliv** ([@Dash-Nk](https://github.com/Dash-Nk)) — *Database Rules, Analytics & Documentation*
