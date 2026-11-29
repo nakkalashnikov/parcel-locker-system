@@ -22,6 +22,7 @@ database/
 - SQL keywords in UPPERCASE, identifiers in `snake_case`.
 - Schema in 3NF, with primary keys, foreign keys, check and unique constraints.
 - Procedures are named `sp_<verb>_<noun>` and views `v_<subject>`.
+- Shared functions are named `fn_<verb>_<noun>`. A `fn_require_...` function raises an `LK` code instead of returning false.
 - Parameters start with `p_`, output parameters with `out_`, local variables with `v_`.
 
 ## Behaviour
