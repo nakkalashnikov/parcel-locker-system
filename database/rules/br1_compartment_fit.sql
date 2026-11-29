@@ -36,3 +36,18 @@ BEGIN
     END IF;
 END;
 $$ LANGUAGE plpgsql STABLE;
+
+CREATE OR REPLACE FUNCTION fn_reject_parcel_that_does_not_fit()
+RETURNS TRIGGER AS $$
+BEGIN
+    PERFORM fn_require_parcel_fits(NEW.tracking_number, NEW.compartment_id);
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_parcels_check_compartment_fit ON parcels;
+CREATE TRIGGER trg_parcels_check_compartment_fit
+    AFTER INSERT OR UPDATE OF compartment_id, weight_kg, width_cm, height_cm, depth_cm, requires_refrigeration ON parcels
+    FOR EACH ROW
+    WHEN (NEW.compartment_id IS NOT NULL)
+    EXECUTE FUNCTION fn_reject_parcel_that_does_not_fit();
