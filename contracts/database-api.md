@@ -61,6 +61,7 @@ Procedures call these instead of repeating the checks.
 | `fn_require_courier_access(p_tracking_number, p_courier_id, p_purpose)` | Raises `LK003` or `LK004` | Every procedure a courier triggers |
 | `fn_issue_pickup_pin(p_tracking_number)` | The expiry time. Revokes the active PIN, stores the new hash and writes `PIN_ISSUED` to the outbox | Deposit and release of a security lock |
 | `fn_matches_pickup_pin(p_pin, p_pin_hash)` | True or false | PIN verification |
+| `fn_station_distance_km(p_station_id, p_other_station_id)` | Kilometres between two stations | Redirection to a fallback station |
 
 ## Errors
 
@@ -84,10 +85,11 @@ Business failures use `RAISE EXCEPTION` with a code from `error_codes` in the vo
 - **Deposit.** The parcel must be `IN_TRANSIT`. The compartment must be at the target station, which is active, and either `AVAILABLE` or reserved for this parcel. A successful deposit completes the active `DELIVERY` assignment.
 - **Reservation.** A reserved compartment has state `RESERVED` and the parcel's `compartment_id` points to it. `sp_reserve_compartment` must set both.
 - **Lock order.** Every procedure locks the compartment row first and the parcel row second, with `FOR UPDATE`.
-- **Audit.** Triggers write `STATUS_CHANGED` and `COMPARTMENT_STATE_CHANGED` rows, so procedures never insert them. Procedures insert only door and access events.
+- **Audit.** Triggers write `STATUS_CHANGED`, `COMPARTMENT_STATE_CHANGED` and `PIN_ATTEMPT_FAILED` rows, so procedures never insert them. Procedures insert only door and access events. The log is append-only: changing or deleting rows raises `LK009`.
 - **Choosing a compartment.** The station picks a candidate through polymorphic `canAccommodate`, then calls `sp_reserve_compartment`. On `LK001` it tries the next candidate. This is the "receive an alternate compartment" case of BR2.
 - **Fit.** BR1 is strict: a parcel whose dimension or weight exactly equals the compartment's limit is rejected, in all three languages. Dimensions are compared axis by axis, without rotating the parcel. A parcel that requires refrigeration fits only a `REFRIGERATED` compartment. Other parcels may use any compartment that fits.
 - **Wrong PIN.** `sp_verify_pickup_pin` returns an outcome and does not raise. A raised error would also undo the failed attempt counter.
+- **Counting attempts.** On a wrong PIN the procedure only adds one to `pickup_pins.failed_attempts`. A trigger records `PIN_ATTEMPT_FAILED` and, at three, moves the parcel to `SECURITY_LOCKED`. On a right PIN the procedure sets the counter back to zero, so only consecutive failures count. For a locked parcel it returns `SECURITY_LOCKED` without counting. It locks the compartment and the parcel before it touches the PIN.
 - **PIN delivery.** The database generates the PIN and stores only its hash in `pickup_pins`. `sp_deposit_parcel` writes the PIN to `notification_outbox` in the same transaction, so a rolled-back deposit never notifies anyone. The station never sees the PIN. `sp_complete_notification` erases it from the outbox after sending.
 - **One active PIN.** A parcel has at most one `ACTIVE` PIN. Releasing a security lock marks the old PIN `REVOKED` and inserts a new one.
 - **Fallback distance.** Distance between stations is never stored. `fn_station_distance_km` computes it from coordinates, a trigger rejects a `station_fallbacks` pair further apart than 3 km, and `sp_redirect_to_fallback` picks the nearest pair that has a free compartment of the needed tier.

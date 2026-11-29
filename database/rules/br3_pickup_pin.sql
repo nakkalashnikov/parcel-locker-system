@@ -50,3 +50,31 @@ BEGIN
     RETURN v_expires_at;
 END;
 $$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_record_failed_pin_attempt()
+RETURNS TRIGGER AS $$
+BEGIN
+    INSERT INTO audit_event_log (entity_name, entity_id, event_type, details)
+    VALUES (
+        'parcel',
+        NEW.tracking_number,
+        'PIN_ATTEMPT_FAILED',
+        jsonb_build_object('failed_attempts', NEW.failed_attempts)
+    );
+
+    IF NEW.failed_attempts >= 3 THEN
+        UPDATE parcels
+        SET status = 'SECURITY_LOCKED'
+        WHERE tracking_number = NEW.tracking_number AND status = 'STORED_IN_LOCKER';
+    END IF;
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_pickup_pins_count_failed_attempts ON pickup_pins;
+CREATE TRIGGER trg_pickup_pins_count_failed_attempts
+    AFTER UPDATE OF failed_attempts ON pickup_pins
+    FOR EACH ROW
+    WHEN (NEW.failed_attempts > OLD.failed_attempts)
+    EXECUTE FUNCTION fn_record_failed_pin_attempt();
