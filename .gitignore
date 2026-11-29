@@ -22,3 +22,7 @@ npm-debug.log*
 # Database
 *.sql.bak
 postgres-data/
+
+# Build output
+build/
+target/
