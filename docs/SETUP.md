@@ -70,4 +70,14 @@ If port 5433 is taken, choose another one for the container and use the same num
 LOCKER_DB_PORT=5434 scripts/db_reset.sh
 ```
 
-Demo and test scripts, such as the rollback demo, are not part of the install order. Run them by hand after a reset.
+Demo and test scripts are not part of the install order. Run them by hand after a reset. The central transaction and its rollback:
+
+```bash
+scripts/db_run.sh database/transactions/commit_demo.sql
+```
+
+```bash
+scripts/db_run.sh database/transactions/rollback_demo.sql
+```
+
+The rollback demo is expected to print error `LK006`.
