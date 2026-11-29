@@ -54,8 +54,10 @@ Connection details for the applications:
 | Host | `localhost` |
 | Port | `25432` |
 | Database | `parcel_locker` |
-| User | `locker_owner` |
-| Password | in `docker-compose.yml`, for development only |
+| C++ station user | `station_app` |
+| Java hub user | `hub_app` |
+| Owner, for scripts and demos only | `locker_owner` |
+| Passwords | development only: applications in `database/security/roles.sql`, owner in `docker-compose.yml` |
 
 Stop the container and keep the data, or stop it and delete the data:
 
