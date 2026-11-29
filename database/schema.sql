@@ -136,7 +136,7 @@ CREATE TABLE IF NOT EXISTS audit_event_log (
     entity_name         VARCHAR(64) NOT NULL,
     entity_id           VARCHAR(64) NOT NULL,
     event_type          audit_event_type NOT NULL,
-    actor_role          NAME NOT NULL DEFAULT current_user,
+    actor_role          NAME NOT NULL DEFAULT session_user,
     details             JSONB,
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );

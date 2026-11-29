@@ -57,6 +57,7 @@ Procedures call these instead of repeating the checks.
 | :--- | :--- | :--- |
 | `fn_parcel_fits_compartment(p_tracking_number, p_compartment_id)` | True or false | Procedures that search for a compartment |
 | `fn_require_parcel_fits(p_tracking_number, p_compartment_id)` | Raises `LK008`, `LK001` or `LK002` | Reservation and deposit |
+| `fn_require_compartment_available(p_tracking_number, p_compartment_id)` | Raises `LK001` unless the compartment is free, or reserved for this parcel, at the active target station | Reservation and deposit |
 | `fn_require_courier_access(p_tracking_number, p_courier_id, p_purpose)` | Raises `LK003` or `LK004` | Every procedure a courier triggers |
 | `fn_issue_pickup_pin(p_tracking_number)` | The expiry time. Revokes the active PIN, stores the new hash and writes `PIN_ISSUED` to the outbox | Deposit and release of a security lock |
 | `fn_matches_pickup_pin(p_pin, p_pin_hash)` | True or false | PIN verification |
@@ -79,7 +80,11 @@ Business failures use `RAISE EXCEPTION` with a code from `error_codes` in the vo
 ## Behaviour both sides rely on
 
 - **Transactions.** Procedures do not commit. Every application call is its own transaction, and a raised error undoes all of it.
-- **Rollback demo.** `sp_deposit_parcel` raises `LK006` when `p_door_closed_confirmed` is false, which undoes the status change, the compartment change, the PIN and the audit row. The demo scripts wrap the call in explicit `BEGIN` and `COMMIT`.
+- **Rollback demo.** `sp_deposit_parcel` checks the door sensor after all its writes and raises `LK006` when `p_door_closed_confirmed` is not true. That undoes the parcel status, the compartment state, the courier assignment, the PIN, the notification and the audit rows. The demo scripts wrap the call in explicit `BEGIN` and `COMMIT`.
+- **Deposit.** The parcel must be `IN_TRANSIT`. The compartment must be at the target station, which is active, and either `AVAILABLE` or reserved for this parcel. A successful deposit completes the active `DELIVERY` assignment.
+- **Reservation.** A reserved compartment has state `RESERVED` and the parcel's `compartment_id` points to it. `sp_reserve_compartment` must set both.
+- **Lock order.** Every procedure locks the compartment row first and the parcel row second, with `FOR UPDATE`.
+- **Audit.** Triggers write `STATUS_CHANGED` and `COMPARTMENT_STATE_CHANGED` rows, so procedures never insert them. Procedures insert only door and access events.
 - **Choosing a compartment.** The station picks a candidate through polymorphic `canAccommodate`, then calls `sp_reserve_compartment`. On `LK001` it tries the next candidate. This is the "receive an alternate compartment" case of BR2.
 - **Fit.** BR1 is strict: a parcel whose dimension or weight exactly equals the compartment's limit is rejected, in all three languages. Dimensions are compared axis by axis, without rotating the parcel. A parcel that requires refrigeration fits only a `REFRIGERATED` compartment. Other parcels may use any compartment that fits.
 - **Wrong PIN.** `sp_verify_pickup_pin` returns an outcome and does not raise. A raised error would also undo the failed attempt counter.
