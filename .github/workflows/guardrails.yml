@@ -1,0 +1,56 @@
+name: guardrails
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the checkers
+        run: python3 -m unittest discover -s scripts/checks
+      - name: Check the repository
+        run: python3 scripts/checks/run_checks.py
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the database from empty
+        run: scripts/db_reset.sh
+      - name: Central transaction commits
+        run: scripts/db_run.sh database/transactions/commit_demo.sql
+      - name: Central transaction rolls back
+        run: |
+          set -o pipefail
+          scripts/db_run.sh database/transactions/rollback_demo.sql 2>&1 | tee rollback.log
+          grep -q "LK006" rollback.log
+
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S cpp-station-controller -B build/cpp -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+      - name: Build
+        run: cmake --build build/cpp --parallel
+      - name: Test
+        run: ctest --test-dir build/cpp --output-on-failure
+
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test
+        run: mvn --batch-mode --file java-logistics-hub/pom.xml verify
