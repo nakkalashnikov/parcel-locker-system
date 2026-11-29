@@ -32,6 +32,7 @@ database/
 - Report business failures with `RAISE EXCEPTION` and an `LK` error code from the vocabulary.
 - An outcome that must survive the call is a return value, not an exception. An exception would roll back the failed PIN counter.
 - Procedures do not issue `COMMIT`. The caller owns the transaction boundary.
-- Every status change and access attempt writes to `audit_event_log`, which is append-only.
+- Every status change and access attempt writes to `audit_event_log`, which is append-only. Triggers record status and compartment state changes. Procedures record only door and access events.
+- Follow `transactions/deposit_transaction.sql` when writing a procedure: lock, check, change, record.
 - Scripts are repeatable from an empty database.
 - `install_order.txt` lists, in order, the files that `scripts/db_reset.sh` installs. A line may be a glob. Demo and test scripts stay out of it and are run by hand.
