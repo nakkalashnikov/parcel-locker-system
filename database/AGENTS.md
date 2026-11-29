@@ -34,5 +34,6 @@ database/
 - Procedures do not issue `COMMIT`. The caller owns the transaction boundary.
 - Every status change and access attempt writes to `audit_event_log`, which is append-only. Triggers record status changes, compartment state changes and failed PIN attempts. Procedures record only door and access events.
 - Follow `transactions/deposit_transaction.sql` when writing a procedure: lock, check, change, record.
+- Procedure files contain no `GRANT` or `SECURITY DEFINER`. `security/roles.sql` applies them to the routines named in the contract. A new routine for an application is added to the contract and to that file together.
 - Scripts are repeatable from an empty database.
 - `install_order.txt` lists, in order, the files that `scripts/db_reset.sh` installs. A line may be a glob. Demo and test scripts stay out of it and are run by hand.

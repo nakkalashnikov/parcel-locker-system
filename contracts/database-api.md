@@ -14,6 +14,8 @@ Status: approved direction, implementation in progress. The open issues say what
 
 Application roles have no direct `INSERT`, `UPDATE` or `DELETE` on tables. Procedures run as `SECURITY DEFINER` with a fixed `search_path`.
 
+`database/security/roles.sql` applies this to every routine and view named in this document once it exists, matching by name. Procedure files do not set security options or grants themselves. After changing a procedure, reinstall with `scripts/db_reset.sh`, because `CREATE OR REPLACE` removes the security option. A routine that is not listed there cannot be called by an application.
+
 ## Station procedures
 
 | Procedure | Input | Output | Rules |
@@ -35,8 +37,9 @@ Application roles have no direct `INSERT`, `UPDATE` or `DELETE` on tables. Proce
 | `sp_redirect_to_fallback` | `p_tracking_number` | `out_fallback_station_id` | BR5 |
 | `sp_sweep_expired_parcels` | none | `out_expired_count` | BR7 |
 | `sp_release_security_lock` | `p_tracking_number` | `out_pin_expiry` | BR3 |
-| `sp_claim_notifications` | `p_batch_size` | Claimed rows | Outbox |
+| `sp_claim_notifications` | `p_batch_size` | Claimed rows with recipient name, phone and email | Outbox |
 | `sp_complete_notification` | `p_notification_id` | none | Outbox |
+| `sp_fail_notification` | `p_notification_id` | none | Outbox |
 
 ## Views
 
@@ -93,7 +96,8 @@ Business failures use `RAISE EXCEPTION` with a code from `error_codes` in the vo
 - **PIN delivery.** The database generates the PIN and stores only its hash in `pickup_pins`. `sp_deposit_parcel` writes the PIN to `notification_outbox` in the same transaction, so a rolled-back deposit never notifies anyone. The station never sees the PIN. `sp_complete_notification` erases it from the outbox after sending.
 - **One active PIN.** A parcel has at most one `ACTIVE` PIN. Releasing a security lock marks the old PIN `REVOKED` and inserts a new one.
 - **Fallback distance.** Distance between stations is never stored. `fn_station_distance_km` computes it from coordinates, a trigger rejects a `station_fallbacks` pair further apart than 3 km, and `sp_redirect_to_fallback` picks the nearest pair that has a free compartment of the needed tier.
-- **Claiming notifications.** `sp_claim_notifications` uses `FOR UPDATE SKIP LOCKED`, so parallel hub workers never send the same notification twice.
+- **Claiming notifications.** `sp_claim_notifications` uses `FOR UPDATE SKIP LOCKED`, so parallel hub workers never claim the same notification at the same time. It returns rows, so it is a function and is called with `SELECT`. A claim older than five minutes is treated as abandoned and handed out again, so delivery is at least once.
+- **Failed delivery.** `sp_fail_notification` puts a claimed notification back in the queue. After the fifth attempt it marks it `FAILED` and erases the PIN.
 
 ## Schema changes this contract needs
 
