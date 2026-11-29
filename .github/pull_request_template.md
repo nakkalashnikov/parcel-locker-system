@@ -14,7 +14,7 @@ Commands you ran and their results. Name anything you could not check.
 
 - [ ] No comments in source code
 - [ ] Every file is under 350 lines
-- [ ] Builds without warnings
+- [ ] Builds without warnings and is formatted
 - [ ] Tests cover the new behaviour and pass
 - [ ] New architectural decisions have an ADR
 - [ ] I can explain every line

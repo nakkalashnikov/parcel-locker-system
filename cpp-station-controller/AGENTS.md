@@ -30,6 +30,7 @@ tests/             Google Test suites
 - Pass read-only strings as `std::string_view` when the callee does not store them.
 - Use standard library concurrency: `std::thread`, `std::mutex`, `std::unique_lock`, `std::condition_variable`.
 - Exceptions derive from `LockerException`.
+- Format with `clang-format-18` and the `.clang-format` at the repository root.
 
 ## Naming
 
