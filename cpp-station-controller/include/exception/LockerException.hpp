@@ -7,8 +7,7 @@ namespace locker::exception {
 
 class LockerException : public std::runtime_error {
 public:
-    explicit LockerException(const std::string& message)
-        : std::runtime_error(message) {}
+    explicit LockerException(const std::string& message) : std::runtime_error(message) {}
 };
 
 class CompartmentOccupiedException : public LockerException {
@@ -19,14 +18,12 @@ public:
 
 class DimensionExceededException : public LockerException {
 public:
-    DimensionExceededException()
-        : LockerException("Parcel dimensions or weight exceed compartment capacity") {}
+    DimensionExceededException() : LockerException("Parcel dimensions or weight exceed compartment capacity") {}
 };
 
 class InvalidPinException : public LockerException {
 public:
-    InvalidPinException()
-        : LockerException("Invalid pickup PIN entered") {}
+    InvalidPinException() : LockerException("Invalid pickup PIN entered") {}
 };
 
 class HardwareFaultException : public LockerException {

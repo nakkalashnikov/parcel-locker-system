@@ -27,4 +27,6 @@ Tests mirror this layout under `src/test/java` and use JUnit 5 with AssertJ. `do
 - Use try-with-resources for every `AutoCloseable`.
 - Use `@Override` on every overriding method.
 - Use streams for readable transformations. Switch to a loop past three pipeline stages.
-- Domain failures are typed exceptions, such as `LockerFullException`.
+- An expected business outcome of a use case, such as a full station, is returned as a sealed `Result<T, E>`.
+- A broken invariant or a technical failure is a typed exception. Adapters throw the exceptions listed in the contract, and a use case turns an expected one, such as `LockerFullException`, into a `Result`.
+- Format with `mvn spotless:apply`. `mvn verify` fails on unformatted code.

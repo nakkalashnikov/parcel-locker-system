@@ -16,9 +16,7 @@ struct Dimensions {
     }
 
     [[nodiscard]] constexpr bool fitsWithin(const Dimensions& container) const noexcept {
-        return width_cm <= container.width_cm &&
-               height_cm <= container.height_cm &&
-               depth_cm <= container.depth_cm &&
+        return width_cm <= container.width_cm && height_cm <= container.height_cm && depth_cm <= container.depth_cm &&
                weight_kg <= container.weight_kg;
     }
 
@@ -27,8 +25,7 @@ struct Dimensions {
     }
 
     friend std::ostream& operator<<(std::ostream& os, const Dimensions& d) {
-        return os << d.width_cm << "x" << d.height_cm << "x" << d.depth_cm
-                  << " cm, " << d.weight_kg << " kg";
+        return os << d.width_cm << "x" << d.height_cm << "x" << d.depth_cm << " cm, " << d.weight_kg << " kg";
     }
 };
 

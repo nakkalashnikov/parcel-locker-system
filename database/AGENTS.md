@@ -14,8 +14,16 @@ database/
 ├── procedures/      the remaining contract procedures
 ├── concurrency/     session1.sql, session2.sql
 ├── analytics/       views, indexes, EXPLAIN ANALYZE evidence
-└── security/        roles and grants
+├── security/        roles and grants
+└── tests/           automated tests, run by scripts/db_test.sh
 ```
+
+## Tests
+
+- `*_test.sql` files hold only cases. The runner wraps each in `helpers.sql` and `footer.sql`, inside a transaction that is rolled back.
+- Tests create their own stations, couriers and parcels, so changes to the seed data do not break them.
+- Behaviour that needs two sessions goes into a `*_test.sh` script and synchronises with a lock, not with a delay.
+- Run `scripts/db_reset.sh` before `scripts/db_test.sh`.
 
 ## Style
 

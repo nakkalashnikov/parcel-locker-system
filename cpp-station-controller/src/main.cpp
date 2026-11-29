@@ -1,7 +1,7 @@
+#include "concurrency/SafeQueue.hpp"
 #include "domain/Dimensions.hpp"
 #include "domain/Enums.hpp"
 #include "domain/Parcel.hpp"
-#include "concurrency/SafeQueue.hpp"
 #include <iostream>
 
 using namespace std;
