@@ -31,6 +31,8 @@ jobs:
           set -o pipefail
           scripts/db_run.sh database/transactions/rollback_demo.sql 2>&1 | tee rollback.log
           grep -q "LK006" rollback.log
+      - name: Application roles have no direct access
+        run: scripts/db_run.sh database/security/verify_roles.sql
 
   cpp:
     runs-on: ubuntu-latest
