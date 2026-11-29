@@ -8,15 +8,10 @@ namespace locker::domain {
 
 class Parcel {
 public:
-    Parcel(std::string tracking_number,
-           std::string recipient_phone,
-           Dimensions dimensions,
+    Parcel(std::string tracking_number, std::string recipient_phone, Dimensions dimensions,
            bool requires_refrigeration = false)
-        : tracking_number_(std::move(tracking_number)),
-          recipient_phone_(std::move(recipient_phone)),
-          dimensions_(dimensions),
-          requires_refrigeration_(requires_refrigeration),
-          status_(ParcelStatus::Created) {}
+        : tracking_number_(std::move(tracking_number)), recipient_phone_(std::move(recipient_phone)),
+          dimensions_(dimensions), requires_refrigeration_(requires_refrigeration), status_(ParcelStatus::Created) {}
 
     [[nodiscard]] const std::string& getTrackingNumber() const noexcept {
         return tracking_number_;

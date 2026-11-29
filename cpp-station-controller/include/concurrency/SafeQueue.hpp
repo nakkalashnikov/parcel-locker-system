@@ -7,11 +7,9 @@
 
 namespace locker::concurrency {
 
-template <typename T>
-class SafeQueue {
+template <typename T> class SafeQueue {
 public:
-    explicit SafeQueue(size_t max_capacity = 100)
-        : max_capacity_(max_capacity) {}
+    explicit SafeQueue(size_t max_capacity = 100) : max_capacity_(max_capacity) {}
 
     ~SafeQueue() {
         shutdown();
@@ -19,9 +17,7 @@ public:
 
     void push(T item) {
         std::unique_lock<std::mutex> lock(mutex_);
-        cv_not_full_.wait(lock, [this]() {
-            return is_shutdown_ || queue_.size() < max_capacity_;
-        });
+        cv_not_full_.wait(lock, [this]() { return is_shutdown_ || queue_.size() < max_capacity_; });
 
         if (is_shutdown_) {
             return;
@@ -33,9 +29,7 @@ public:
 
     [[nodiscard]] std::optional<T> pop() {
         std::unique_lock<std::mutex> lock(mutex_);
-        cv_not_empty_.wait(lock, [this]() {
-            return is_shutdown_ || !queue_.empty();
-        });
+        cv_not_empty_.wait(lock, [this]() { return is_shutdown_ || !queue_.empty(); });
 
         if (queue_.empty()) {
             return std::nullopt;

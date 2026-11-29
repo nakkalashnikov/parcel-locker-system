@@ -23,19 +23,20 @@ public class CentralLogisticsApp implements AutoCloseable {
         System.out.println("  Central Logistics Dispatcher Hub: " + hubIdentifier);
         System.out.println("====================================================");
 
-        ParcelDto sample = new ParcelDto(
-            "WAW-778899",
-            "+48501234567",
-            "klient@example.pl",
-            "WAW-001",
-            "WAW-001-B01",
-            3.2,
-            12000.0,
-            ParcelDto.ParcelStatus.CREATED,
-            Instant.now()
-        );
+        ParcelDto sample =
+                new ParcelDto(
+                        "WAW-778899",
+                        "+48501234567",
+                        "klient@example.pl",
+                        "WAW-001",
+                        "WAW-001-B01",
+                        3.2,
+                        12000.0,
+                        ParcelDto.ParcelStatus.CREATED,
+                        Instant.now());
 
-        System.out.println("Registered parcel: " + sample.trackingNumber() + " [" + sample.status() + "]");
+        System.out.println(
+                "Registered parcel: " + sample.trackingNumber() + " [" + sample.status() + "]");
     }
 
     @Override
