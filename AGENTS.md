@@ -58,6 +58,12 @@ See [ADR-0007](docs/adr/0007-pull-request-workflow.md).
 
 ## Definition of done
 
+Run the rule checks before opening a pull request. The `guardrails` workflow runs them again, together with the database install and the C++ and Java builds.
+
+```bash
+python3 scripts/checks/run_checks.py
+```
+
 - [ ] All invariants hold.
 - [ ] The code builds without warnings.
 - [ ] Tests exist for the new behaviour and pass.
