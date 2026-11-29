@@ -52,7 +52,7 @@ Connection details for the applications:
 | Setting | Value |
 | :--- | :--- |
 | Host | `localhost` |
-| Port | `5433` |
+| Port | `25432` |
 | Database | `parcel_locker` |
 | User | `locker_owner` |
 | Password | in `docker-compose.yml`, for development only |
@@ -64,10 +64,10 @@ docker compose down
 docker compose down -v
 ```
 
-If port 5433 is taken, choose another one for the container and use the same number in the application settings:
+If port 25432 is taken, choose another one for the container and use the same number in the application settings:
 
 ```bash
-LOCKER_DB_PORT=5434 scripts/db_reset.sh
+LOCKER_DB_PORT=25433 scripts/db_reset.sh
 ```
 
 Demo and test scripts are not part of the install order. Run them by hand after a reset. The central transaction and its rollback:
