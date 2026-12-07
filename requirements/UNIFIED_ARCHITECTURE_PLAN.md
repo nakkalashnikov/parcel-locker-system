@@ -73,8 +73,8 @@ This document establishes the unified system architecture bridging the requireme
 | :--- | :--- | :--- |
 | **Nikita Kalashnikov** | Database architecture and integration | Database contract, schema (#3), `sp_deposit_parcel` and rollback demo (#5), CI and contract tests. |
 | **Serhii Bulovinov** | C++ station controller and hardware simulator | Thread-safe locker station, polymorphic compartment hierarchy, database adapter, gtest test suite, sensor event loop. |
-| **Artem Tiutiun** | Java logistics hub and dispatching service | Generic repository, database adapter, async notification worker pool, reporting and analytics streams, JUnit 5 test suite. |
-| **Nazar Kuryliv** | Database rules, analytics and documentation | ERD and normalization (#2), business rule triggers (#4), concurrency demo (#6), views and indexes (#7). Starts after the schema (#3) is merged. |
+| **Artem Tiutiun** | Java logistics hub and dispatching service | Database adapter, async notification worker pool, reporting and analytics streams, JUnit 5 test suite. |
+| **Nazar Kuryliv** | Analytics, documentation and the Java read repository | ERD and normalization (#2), concurrency demo (#6), views and indexes (#7), the generic read repository in Java (#11), seed data, database tests and UML. |
 
 ---
 
