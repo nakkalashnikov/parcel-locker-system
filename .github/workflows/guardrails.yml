@@ -37,9 +37,11 @@ jobs:
         run: scripts/db_run.sh database/security/verify_roles.sql
 
   cpp:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Install the formatter
+        run: sudo apt-get update && sudo apt-get install -y clang-format-18
       - name: Check formatting
         run: clang-format-18 --dry-run --Werror $(git ls-files 'cpp-station-controller/*.cpp' 'cpp-station-controller/*.hpp')
       - name: Configure
