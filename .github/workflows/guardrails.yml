@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install the database from empty
         run: scripts/db_reset.sh
+      - name: Database tests
+        run: scripts/db_test.sh
       - name: Central transaction commits
         run: scripts/db_run.sh database/transactions/commit_demo.sql
       - name: Central transaction rolls back
@@ -35,9 +37,13 @@ jobs:
         run: scripts/db_run.sh database/security/verify_roles.sql
 
   cpp:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Install the formatter
+        run: sudo apt-get update && sudo apt-get install -y clang-format-18
+      - name: Check formatting
+        run: clang-format-18 --dry-run --Werror $(git ls-files 'cpp-station-controller/*.cpp' 'cpp-station-controller/*.hpp')
       - name: Configure
         run: cmake -S cpp-station-controller -B build/cpp -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
       - name: Build
