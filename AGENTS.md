@@ -107,7 +107,7 @@ See [ADR-0007](docs/adr/0007-pull-request-workflow.md).
 2. Branch from `main`. Never commit to `main` directly.
 3. Make small commits that each do one thing, in the form `type(scope): summary`.
 4. Open a pull request from your own account, using the template.
-5. Another team member reviews before the merge. `main` does not force an approval, so asking for it is the author's job.
+5. Merging needs green checks, not an approval. Ask another team member for a review when you want a second pair of eyes.
 6. You must be able to explain every line, including lines written by an agent.
 
 Code, identifiers, commit messages and pull requests are written in English.
