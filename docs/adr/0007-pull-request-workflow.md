@@ -10,7 +10,7 @@ Version control is worth 10 points and looks for collaboration evidence, while t
 
 - Every change reaches `main` through a pull request linked to an issue.
 - Each person runs their own agents and opens pull requests from their own account.
-- Another team member reviews. Nikita reviews anything that changes a contract, an ADR or a rule file.
+- Merging needs green checks, not an approval. A review is asked for when the author wants one. A change to a contract, an ADR or a rule file is discussed with Nikita first.
 - The author explains the design in their own words in the pull request.
 - Checks in CI must pass once CI exists. Guardrails come before large amounts of generated code.
 - Each subsystem gets one exemplary vertical slice, reviewed by a person, before agents build the rest from it.
@@ -28,5 +28,5 @@ Version control is worth 10 points and looks for collaboration evidence, while t
 
 ## Consequences
 
-- Work waits for reviews, so keep pull requests small.
+- Nothing waits for a reviewer, so the author is responsible for understanding what is merged. Keep pull requests small.
 - `main` is protected in the GitHub settings and requires the CI checks to pass.
